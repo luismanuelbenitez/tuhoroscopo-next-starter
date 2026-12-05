@@ -2,15 +2,21 @@ import type { ReactNode } from "react";
 import { MedicionLandingTarot } from "../MedicionLandingTarot";
 import { GlobalHomeStyles } from "@/components/home/GlobalHomeStyles";
 import { TarotBackgroundStage } from "@/components/tarot/TarotBackgroundStage";
-import { HeaderTarot } from "@/components/tarot/HeaderTarot";
-import { HeroTarot, BAJADA_HERO_TAROT } from "@/components/tarot/HeroTarot";
+import { BAJADA_HERO_TAROT } from "@/components/tarot/HeroTarot";
+// V2 (2026-12-04, Manuel: "no mostrar el precio tan de golpe"): cabezal,
+// portada, experiencia, precio comparado y botón fijo propios de esta página.
+// /tarot sigue con las piezas de siempre; las V2 pueden reemplazarlas más adelante.
+import { HeaderTarotV2 } from "@/components/tarot/v2/HeaderTarotV2";
+import { HeroTarotV2 } from "@/components/tarot/v2/HeroTarotV2";
+import { BloqueExperienciaTarot } from "@/components/tarot/v2/BloqueExperienciaTarot";
+import { ComparacionPrecioTarotV2 } from "@/components/tarot/v2/ComparacionPrecioTarotV2";
+import { StickyCtaTarotV2 } from "@/components/tarot/v2/StickyCtaTarotV2";
 import { QueIncluyeTarot } from "@/components/tarot/QueIncluyeTarot";
 import { AsiSeViveSoloEscritorio } from "@/components/tarot/SoloEscritorio";
 import { ComoFuncionaTarot } from "@/components/tarot/ComoFuncionaTarot";
 import { TestimoniosTarot } from "@/components/tarot/TestimoniosTarot";
 import type { TestimonioTarot } from "@/lib/getTestimoniosTarot";
 import { CtaFinalTarot } from "@/components/tarot/CtaFinalTarot";
-import { StickyCtaTarot } from "@/components/tarot/StickyCtaTarot";
 import { PieMarca } from "@/components/marca/PieMarca";
 import { LecturasPorTema } from "@/components/tarot/LecturasPorTema";
 import { BloqueTiradaDeTarot } from "@/components/tarot/BloqueTiradaDeTarot";
@@ -58,10 +64,9 @@ export default function TiradaDeTarotContent({ precioUYU, testimonios, waNumero 
       >
         <div className="max-w-[960px] mx-auto">
           <TarotBackgroundStage>
-            <Seccion id="header"><HeaderTarot mostrarTestimonios={testimonios.length > 0} precioUYU={precioUYU} /></Seccion>
+            <Seccion id="header"><HeaderTarotV2 mostrarTestimonios={testimonios.length > 0} /></Seccion>
             <Seccion id="hero">
-              <HeroTarot
-                precioUYU={precioUYU}
+              <HeroTarotV2
                 textos={{
                   h1: "Tirada de tarot online",
                   titulo: "Tu tirada de tarot,",
@@ -71,6 +76,10 @@ export default function TiradaDeTarotContent({ precioUYU, testimonios, waNumero 
                 }}
               />
             </Seccion>
+            {/* Primero qué es la tirada (interpretación, cartas conectadas, consejos); el precio llega después. */}
+            <Seccion id="experiencia"><BloqueExperienciaTarot /></Seccion>
+            {/* Primer botón de compra de la página: después de explicar y comparar (Manuel, 04/12). */}
+            <Seccion id="cuanto_cuesta"><ComparacionPrecioTarotV2 precioUYU={precioUYU} /></Seccion>
             <Seccion id="que_incluye"><div id="bloque-2" className="scroll-mt-16" /><QueIncluyeTarot variante="a" precioUYU={precioUYU} bajadaRevela="Elegís tu tema y, si querés, sumás una pregunta. Tus 5 cartas se revelan una a una y cada una responde algo distinto de tu momento." /></Seccion>
             <Seccion id="asi_se_vive"><AsiSeViveSoloEscritorio /></Seccion>
             {/* Una sola versión del recorrido: los mismos 4 pasos en celular y escritorio (22/11). */}
@@ -90,7 +99,7 @@ export default function TiradaDeTarotContent({ precioUYU, testimonios, waNumero 
         </div>
       </div>
 
-      <Seccion id="sticky"><StickyCtaTarot precioUYU={precioUYU} precioEnBoton /></Seccion>
+      <Seccion id="sticky"><StickyCtaTarotV2 /></Seccion>
     </>
   );
 }
