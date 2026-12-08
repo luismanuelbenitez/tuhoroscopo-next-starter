@@ -99,7 +99,7 @@ export default function TiradaDeTarotContent({ precioUYU, testimonios, waNumero 
         </div>
       </div>
 
-      <Seccion id="sticky"><StickyCtaTarotV2 /></Seccion>
+      <Seccion id="sticky"><StickyCtaTarotV2 precioUYU={precioUYU} /></Seccion>
     </>
   );
 }

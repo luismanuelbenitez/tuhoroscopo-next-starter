@@ -3,12 +3,18 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { TEXTO_CTA_V2 } from "./HeaderTarotV2";
+import { pesosUY } from "@/lib/ctaTarot";
 
 // Botón fijo del celular V2 (2026-12-04): aparece recién cuando la persona
 // llegó al bloque "¿Cuánto cuesta…?" (primero lee qué es y compara; Manuel:
 // "sacale los botones inmediatos"). Antes aparecía a los 520 px de scroll.
 // Solo en /tarot/tirada-de-tarot; /tarot sigue con StickyCtaTarot.
-export function StickyCtaTarotV2({ href = "/tarot/checkout" }: { href?: string }) {
+//
+// 08/12: lleva el precio ("Quiero mi tirada por $690 →"). De 8 que entraron
+// al checkout del 4 al 8/12, 4 bajaron hasta el final en 10–20 s y volvieron
+// atrás (2 venían de este botón, que no decía el precio): entraban a averiguar
+// cuánto salía. Sin precio verificado, queda el texto sin precio.
+export function StickyCtaTarotV2({ href = "/tarot/checkout", precioUYU = null }: { href?: string; precioUYU?: number | null }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -43,7 +49,7 @@ export function StickyCtaTarotV2({ href = "/tarot/checkout" }: { href?: string }
         className="flex-1 rounded-full text-center font-semibold whitespace-nowrap"
         style={{ padding: "10px 16px", fontSize: 14.5, color: "#F0C55A", border: "1px solid rgba(240,197,90,0.6)", background: "rgba(240,197,90,0.08)" }}
       >
-        {TEXTO_CTA_V2}
+        {precioUYU !== null ? `Quiero mi tirada por ${pesosUY(precioUYU)} →` : TEXTO_CTA_V2}
       </Link>
     </div>
   );
