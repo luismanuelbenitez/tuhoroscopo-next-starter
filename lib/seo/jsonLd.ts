@@ -5,7 +5,9 @@ import { SITIO } from "@/lib/seo/paginasSeo";
 //  - /tarot: Product + Offer — la ÚNICA página que representa el producto.
 //    Las landings por tema llevan solo sus migas (jsonLdSeo), para no
 //    declarar el mismo producto en 5 URLs.
-// Sin AggregateRating ni reviews: no se inventan puntajes. Sin precio
+// Sin AggregateRating ni reviews: no se inventan puntajes (09/12: Search
+// Console los marca como "no críticos"; se suman recién cuando haya opiniones
+// reales publicadas y visibles en la página). Sin precio
 // verificable se omite la oferta (nunca un precio inventado).
 
 const ORG_ID = `${SITIO}/#organizacion`;
@@ -67,6 +69,29 @@ export function jsonLdTarot(precioUYU: number | null, pagina?: { ruta: string; n
           priceCurrency: "UYU",
           availability: "https://schema.org/InStock",
           url,
+          // 09/12 (aviso de Search Console, "Fichas de comerciantes"): envío y
+          // devoluciones, fieles a lo real. La entrega es digital (WhatsApp y
+          // email), sin costo y en minutos. Las devoluciones siguen la sección 6
+          // de los Términos (5 días hábiles, devolución total por Mercado Pago).
+          shippingDetails: {
+            "@type": "OfferShippingDetails",
+            shippingRate: { "@type": "MonetaryAmount", value: "0", currency: "UYU" },
+            shippingDestination: { "@type": "DefinedRegion", addressCountry: "UY" },
+            deliveryTime: {
+              "@type": "ShippingDeliveryTime",
+              handlingTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 0, unitCode: "DAY" },
+              transitTime: { "@type": "QuantitativeValue", minValue: 0, maxValue: 0, unitCode: "DAY" },
+            },
+          },
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy",
+            applicableCountry: "UY",
+            returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+            merchantReturnDays: 5,
+            returnFees: "https://schema.org/FreeReturn",
+            refundType: "https://schema.org/FullRefund",
+            merchantReturnLink: `${SITIO}/terminos-del-servicio`,
+          },
         },
       }),
     },
