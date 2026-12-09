@@ -22,7 +22,17 @@ export const RUTAS_SIN_DIFERIR = ["/tarot/estado", "/tarot/gracias"];
 // persona elige el tema (Lighthouse móvil 70, interactiva a los 9 s). Ahí se
 // espera a la primera interacción (toque, tecla) o a 10 s, lo que pase
 // antes. No aplica a /tarot: ahí gtag guarda el gclid del anuncio al entrar.
-export const RUTAS_ESPERAN_INTERACCION = ["/tarot/checkout"];
+//
+// 2026-12-09 (Google Ads califica la página de destino "por debajo del
+// promedio"): /tarot/tirada-de-tarot, la página de la campaña de diciembre,
+// también espera. Medido en celular 4G simulado: Google (~1,3 s) y Meta
+// (~0,7 s) bloqueaban el hilo principal ~2,2 s mientras la persona empieza a
+// leer. El gclid ya no depende de gtag: lib/analytics.ts lo guarda al entrar
+// (storeAttributionFromUrl) y con él el servidor avisa la venta a Google.
+// Lo único que puede perderse es la atribución web de las conversiones
+// secundarias ("Compra" del sitio, "Inicio de checkout") si alguien toca el
+// botón antes de que gtag cargue; la principal, "Compra (servidor)", no.
+export const RUTAS_ESPERAN_INTERACCION = ["/tarot/checkout", "/tarot/tirada-de-tarot"];
 const ESPERA_MAX_MS = 10_000;
 
 // Registro compartido (window.__thcDiferidos): src → función que lo carga
