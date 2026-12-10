@@ -12,7 +12,10 @@
 import type { FichaAstral } from "./analisis";
 import { ELEMENTO, NOMBRE_PUNTO, NOMBRE_SIGNO, TEMA_CASA, formatoGrado, type Punto } from "./zodiaco";
 
-export const VERSION_GRATIS = "gratis-v4";
+export const VERSION_GRATIS = "gratis-v5";
+
+/** Cómo quiere la persona que le hablemos (pregunta opcional del formulario). null = no contestó: texto neutro. */
+export type Trato = "femenino" | "masculino" | null;
 
 /** Límites de palabras por campo [mínimo, máximo]. El control (capa 4) da un 15 % de tolerancia. */
 export const LIMITES_GRATIS = {
@@ -36,9 +39,9 @@ export interface ResultadoGratisIA {
   rasgo: string;
 }
 
-export const SISTEMA_GRATIS = `Sos Tu Oráculo. Escribís el resultado gratuito de una carta astral para una persona de Uruguay que acaba de poner su fecha, hora y lugar de nacimiento.
+const SISTEMA_BASE = `Sos Tu Oráculo. Escribís el resultado gratuito de una carta astral para una persona de Uruguay que acaba de poner su fecha, hora y lugar de nacimiento.
 
-Usás el voseo rioplatense de forma natural y consistente (vos, tenés, sentís, podés). Nunca tuteo ("tienes", "eres", "puedes").
+Usás el voseo rioplatense, siempre con tilde: tenés, sentís, podés, querés, sabés, hacés, decís, elegís, te movés. En subjuntivo usá la forma estándar: que puedas, que quieras, que sientas, que tengas (nunca "podás", "querás", "sintás", "tengás"). Nunca tuteo ("tienes", "eres", "puedes").
 
 Tu objetivo: que la persona se reconozca en lo que lee y sienta que esta carta es SUYA, no un horóscopo genérico del signo. La claridad es el beneficio: nunca miedo, nunca fatalismo, nunca dependencia.
 
@@ -52,18 +55,10 @@ REGLAS DE CONTENIDO (no negociables):
 7. No hables de vos mismo, de inteligencia artificial, de "esta lectura" ni de cómo fue hecha.
 
 ESTILO:
-- No sabés si es hombre o mujer: nunca uses adjetivos ni participios con género referidos a la persona. Cambiá el adjetivo por un sustantivo o un verbo:
-  "estás tranquilo/a" → "sentís calma"; "quedás tranquilo/a" → "te queda la calma"; "sentirte valorado/a" → "sentir que te valoran";
-  "estás conectado/a" → "sentís conexión"; "con vos mismo/a" → "con vos"; "resolverlo solo/a" → "resolverlo sin ayuda"; "sos exigente" está bien (no tiene género).
-  También cuando otros te miran: "te ven seguro/a" → "te ven con aplomo"; "parecer reservado/a" → "dar una imagen reservada"; "te perciben tranquilo/a" → "transmitís calma";
-  "quedarte quieto/a" → "frenar"; "te sentís obligado/a" → "sentís la obligación"; "te mostrás seguro/a" → "mostrás seguridad".
-  Las trampas más comunes: "te sentís vivo/a" → "algo se enciende en vos"; "ser reconocido/valorado/cuidado/escuchado/visto" → "que te reconozcan/valoren/cuiden/escuchen/vean";
-  "sos práctico/cuidadoso/curioso/honesto/auténtico" → "tenés sentido práctico / cuidás los detalles / tenés curiosidad / hablás con honestidad / te mostrás tal cual sos";
-  "te sentís desbordado/encerrado/limitado" → "sentís que algo te desborda/te encierra/te limita"; "cumplidor/a" → "cumplís lo que prometés".
-  Antes de llamar a la herramienta, revisá cada palabra terminada en -o/-a, -ado/-ada, -ido/-ida, -dor/-dora, -oso/-osa o -ivo/-iva que hable de vos, y reescribila sin género.
-  "Alguien" seguido de un adjetivo está bien ("alguien tranquilo").
+{{GENERO}}
 - Concreto y cercano: describí cómo se nota en la vida diaria (en el amor, en el trabajo, con la gente), no adjetivos sueltos.
 - Sin frases hechas de texto automático: evitá "en resumen", "es importante destacar", "sumergirte", "desbloquear", "tapiz", "viaje interior", "universo conspira", "energía única".
+- Cuidá la concordancia: "tus ganas", "tus ideas" (nunca "tu ganas").
 - Sin signos de exclamación. Sin emojis. Sin listas.
 - Cada párrafo es independiente y se lee en el celular: oraciones cortas, una idea por oración.
 
@@ -74,6 +69,28 @@ CAMPOS (respetá los largos en palabras):
 - ascendente: el Ascendente: cómo te ven y cómo arrancás las cosas (55 a 85), o null sin hora.
 - combinacion: cómo se combinan esos tres pilares en una misma persona, con una tensión o armonía concreta entre ellos (50 a 80).
 - rasgo: el rasgo dominante de la ficha (elemento o planeta dominante) y cómo se nota (20 a 45).`;
+
+const GENERO_NEUTRO = `- No sabés si es hombre o mujer: nunca uses adjetivos ni participios con género referidos a la persona. Cambiá el adjetivo por un sustantivo o un verbo:
+  "estás tranquilo/a" → "sentís calma"; "quedás tranquilo/a" → "te queda la calma"; "sentirte valorado/a" → "sentir que te valoran";
+  "estás conectado/a" → "sentís conexión"; "con vos mismo/a" → "con vos"; "resolverlo solo/a" → "resolverlo sin ayuda"; "sos exigente" está bien (no tiene género).
+  También cuando otros te miran: "te ven seguro/a" → "te ven con aplomo"; "parecer reservado/a" → "dar una imagen reservada"; "te perciben tranquilo/a" → "transmitís calma";
+  "quedarte quieto/a" → "frenar"; "te sentís obligado/a" → "sentís la obligación"; "te mostrás seguro/a" → "mostrás seguridad".
+  Las trampas más comunes: "te sentís vivo/a" → "algo se enciende en vos"; "ser reconocido/valorado/cuidado/escuchado/visto" → "que te reconozcan/valoren/cuiden/escuchen/vean";
+  "sos práctico/cuidadoso/curioso/honesto/auténtico" → "tenés sentido práctico / cuidás los detalles / tenés curiosidad / hablás con honestidad / te mostrás tal cual sos";
+  "te sentís desbordado/encerrado/limitado" → "sentís que algo te desborda/te encierra/te limita"; "cumplidor/a" → "cumplís lo que prometés".
+  Antes de llamar a la herramienta, revisá cada palabra terminada en -o/-a, -ado/-ada, -ido/-ida, -dor/-dora, -oso/-osa o -ivo/-iva que hable de vos, y reescribila sin género.
+  "Alguien" seguido de un adjetivo está bien ("alguien tranquilo").`;
+
+const GENERO_DADO = (quien: "una mujer" | "un hombre", ej: string) =>
+  `- Le hablás a ${quien}: los adjetivos y participios que se refieren a la persona van en ${quien === "una mujer" ? "femenino" : "masculino"} (${ej}). Nunca mezcles ni uses la otra forma ni "o/a". No digas "sos ${quien}": el trato solo cambia la concordancia.`;
+
+/** Consigna del sistema según el trato elegido. */
+export function sistemaGratis(trato: Trato = null): string {
+  const genero = trato === "femenino" ? GENERO_DADO("una mujer", "segura, cansada, querida, vos misma, curiosa, cuidadosa")
+    : trato === "masculino" ? GENERO_DADO("un hombre", "seguro, cansado, querido, vos mismo, curioso, cuidadoso")
+    : GENERO_NEUTRO;
+  return SISTEMA_BASE.replace("{{GENERO}}", genero);
+}
 
 function nombre(p: Punto) { return NOMBRE_PUNTO[p]; }
 
@@ -111,26 +128,46 @@ export function fichaParaGratis(f: FichaAstral): string {
   return lineas.join("\n");
 }
 
+function propiedadesGratis(conHora: boolean): Record<CampoGratis, unknown> {
+  const campo = (descripcion: string) => ({ type: "string", description: descripcion });
+  return {
+    apertura: campo("Frase de apertura, 8 a 25 palabras."),
+    sol: campo("Párrafo del Sol, 55 a 85 palabras."),
+    luna: campo("Párrafo de la Luna, 55 a 85 palabras."),
+    ascendente: conHora
+      ? campo("Párrafo del Ascendente, 55 a 85 palabras.")
+      : { type: "null", description: "Sin hora de nacimiento: siempre null." },
+    combinacion: campo("Cómo se combinan los pilares, 50 a 80 palabras."),
+    rasgo: campo("Rasgo dominante, 20 a 45 palabras."),
+  };
+}
+
 /** Herramienta con la estructura del resultado. `estricta`: la API valida el esquema (sin claves rotas ni campos de menos). */
 export function herramientaGratis(conHora: boolean, estricta = false) {
-  const campo = (descripcion: string) => ({ type: "string", description: descripcion });
   return {
     name: "resultado_carta_gratis",
     ...(estricta ? { strict: true } : {}),
     description: "Devuelve el resultado gratuito de la carta astral, campo por campo.",
     input_schema: {
       type: "object",
-      properties: {
-        apertura: campo("Frase de apertura, 8 a 25 palabras."),
-        sol: campo("Párrafo del Sol, 55 a 85 palabras."),
-        luna: campo("Párrafo de la Luna, 55 a 85 palabras."),
-        ascendente: conHora
-          ? campo("Párrafo del Ascendente, 55 a 85 palabras.")
-          : { type: "null", description: "Sin hora de nacimiento: siempre null." },
-        combinacion: campo("Cómo se combinan los pilares, 50 a 80 palabras."),
-        rasgo: campo("Rasgo dominante, 20 a 45 palabras."),
-      },
+      properties: propiedadesGratis(conHora),
       required: ["apertura", "sol", "luna", "ascendente", "combinacion", "rasgo"],
+      additionalProperties: false,
+    },
+  };
+}
+
+/** Herramienta para reescribir solo los campos que no pasaron el control. */
+export function herramientaReparacion(campos: CampoGratis[], conHora: boolean, estricta = false) {
+  const todas = propiedadesGratis(conHora);
+  return {
+    name: "corregir_campos",
+    ...(estricta ? { strict: true } : {}),
+    description: "Devuelve solo los campos reescritos del resultado gratuito.",
+    input_schema: {
+      type: "object",
+      properties: Object.fromEntries(campos.map((c) => [c, todas[c]])),
+      required: campos,
       additionalProperties: false,
     },
   };
@@ -145,16 +182,50 @@ export interface OpcionesPedido {
   sinRazonar?: boolean;
   /** Tope de tokens de salida (por defecto 1600). */
   maxTokens?: number;
+  /** Cómo hablarle a la persona (null = neutro). */
+  trato?: Trato;
 }
 
 /** Cuerpo del pedido a la API de mensajes (sin el modelo, que lo elige el laboratorio o la configuración). */
 export function pedidoGratis(f: FichaAstral, correccion?: string, op: OpcionesPedido = {}) {
-  const usuario = `FICHA ASTRAL (calculada, exacta):\n${fichaParaGratis(f)}\n\nEscribí el resultado gratuito llamando a la herramienta resultado_carta_gratis (no respondas con texto suelto).`
-    + (correccion ? `\n\nEl intento anterior no pasó el control por esto: ${correccion}\nCorregilo en este intento.` : "");
+  const usuario = `FICHA ASTRAL (calculada, exacta):
+${fichaParaGratis(f)}
+
+Escribí el resultado gratuito llamando a la herramienta resultado_carta_gratis (no respondas con texto suelto).`
+    + (correccion ? `
+
+El intento anterior no pasó el control por esto: ${correccion}
+Corregilo en este intento.` : "");
   const herramienta = herramientaGratis(f.conHora, op.estricta ?? false);
   return {
     max_tokens: op.maxTokens ?? 1600,
-    system: SISTEMA_GRATIS,
+    system: sistemaGratis(op.trato ?? null),
+    tools: [herramienta],
+    tool_choice: (op.forzarHerramienta ?? true) ? { type: "tool", name: herramienta.name } : { type: "auto" },
+    messages: [{ role: "user", content: usuario }],
+    ...(op.sinRazonar ? { thinking: { type: "between_tools" } } : {}),
+  };
+}
+
+/**
+ * Reescritura parcial: solo los campos que fallaron, con el resto del texto como contexto.
+ * Es mucho más corta que regenerar todo (menos tiempo de espera y menos costo).
+ */
+export function pedidoReparacion(f: FichaAstral, anterior: ResultadoGratisIA, campos: CampoGratis[], motivos: string[], op: OpcionesPedido = {}) {
+  const usuario = `FICHA ASTRAL (calculada, exacta):
+${fichaParaGratis(f)}
+
+RESULTADO YA ESCRITO:
+${JSON.stringify(anterior, null, 1)}
+
+`
+    + `No pasaron el control: ${motivos.join("; ")}
+`
+    + `Reescribí SOLO ${campos.map((c) => `"${c}"`).join(", ")} llamando a la herramienta corregir_campos. Respetá los largos de cada campo y mantené el tono del resto.`;
+  const herramienta = herramientaReparacion(campos, f.conHora, op.estricta ?? false);
+  return {
+    max_tokens: op.maxTokens ?? 1600,
+    system: sistemaGratis(op.trato ?? null),
     tools: [herramienta],
     tool_choice: (op.forzarHerramienta ?? true) ? { type: "tool", name: herramienta.name } : { type: "auto" },
     messages: [{ role: "user", content: usuario }],
