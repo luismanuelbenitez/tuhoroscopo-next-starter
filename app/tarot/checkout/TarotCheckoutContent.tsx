@@ -7,6 +7,7 @@ import {
   ArrowLeft, User, Mail, PenLine, Zap, Sparkles, Loader2, Plus, ShieldCheck, Receipt, Headphones, FileText, Layers, Banknote,
 } from 'lucide-react';
 import { cargarDiferidosYa, esperarTerceros } from '@/lib/cargaDiferida';
+import { useVocabTarot, conVocab } from '@/lib/vocabTarot';
 import { getStoredAttribution, getOrCreateSessionId, medirFormulario, trackCheckoutPaso, enviarEventosAhora } from '@/lib/analytics';
 import { GOLD, SERIF, CREMA, CTA_GRADIENT } from '@/components/home/theme';
 import { PaginaMarca } from '@/components/marca/PaginaMarca';
@@ -301,6 +302,9 @@ export default function TarotCheckoutContent({
   // Lectura de cortesía: total $0 sin Mercado Pago. Solo cambia la UI; la
   // autorización se vuelve a verificar al crear la orden.
   const esCortesia = descuento?.orden_gratuita === true && precioFinal === 0;
+  // "tirada" si llegó desde /tarot/tirada-de-tarot (lib/vocabTarot.ts, 09/12).
+  const vocab = useVocabTarot();
+  const v = (texto: string) => conVocab(texto, vocab);
 
   useEffect(() => {
     if (PRECIO_BASE === null) return; // sin precio verificado no reportamos analytics con un valor inventado
@@ -486,7 +490,7 @@ export default function TarotCheckoutContent({
       const invalidos = Array.from(formEl.elements).filter(
         (el): el is HTMLInputElement => 'validity' in el && !(el as HTMLInputElement).validity.valid && !!(el as HTMLInputElement).name,
       );
-      setErroresCampo(Object.fromEntries(invalidos.map(el => [el.name, MENSAJES_CAMPO[el.name] ?? 'Completá este campo.'])));
+      setErroresCampo(Object.fromEntries(invalidos.map(el => [el.name, v(MENSAJES_CAMPO[el.name] ?? 'Completá este campo.')])));
       const primero = invalidos[0];
       primero?.focus({ preventScroll: true });
       primero?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -678,7 +682,7 @@ export default function TarotCheckoutContent({
   const resumenEscritorio = (
     <div className="rounded-2xl p-5" style={{ background: 'rgba(24,14,46,0.92)', border: '1px solid rgba(240,197,90,0.30)', boxShadow: '0 12px 34px rgba(0,0,0,0.38)' }}>
       <p className="text-[12px] font-bold uppercase tracking-[0.16em]" style={{ color: GOLD }}>Tu compra</p>
-      <p className="mt-2 text-[19px] leading-snug" style={serifCrema}>Lectura de tarot personalizada</p>
+      <p className="mt-2 text-[19px] leading-snug" style={serifCrema}>{v('Lectura de tarot personalizada')}</p>
       <ul className="mt-3 space-y-2 text-[14px] text-white/80">
         {INCLUYE.map(({ Icon, t }) => (
           <li key={t} className="flex items-center gap-2"><Icon size={15} className="shrink-0" style={{ color: GOLD }} />{t}</li>
@@ -706,7 +710,7 @@ export default function TarotCheckoutContent({
         {[
           esCortesia ? 'Confirmás tu lectura. No pasás por Mercado Pago.' : 'Pagás de forma segura en Mercado Pago.',
           'Volvés a Tu Oráculo y ves cómo se preparan tus cartas.',
-          'Se abre tu lectura. El acceso también te llega por WhatsApp.',
+          v('Se abre tu lectura. El acceso también te llega por WhatsApp.'),
         ].map((t, i) => (
           <li key={t} className="flex gap-3">
             <span className="shrink-0 flex items-center justify-center rounded-full text-[12.5px] font-bold" style={{ width: 24, height: 24, color: '#180e00', background: CTA_GRADIENT }}>{i + 1}</span>
@@ -754,10 +758,10 @@ export default function TarotCheckoutContent({
               </Link>
 
               <h1 style={{ ...serifCrema, fontSize: 'clamp(2.05rem, 4.2vw, 2.7rem)', lineHeight: 1.06 }}>
-                Tu lectura empieza acá
+                {v('Tu lectura empieza acá')}
               </h1>
               <p className="mt-2 text-[16px] leading-snug text-white/80">
-                Elegí tu tema y en minutos tenés tu lectura.
+                {v('Elegí tu tema y en minutos tenés tu lectura.')}
               </p>
 
               {/* Celular: el producto y el precio en una franja, sin empujar
@@ -768,7 +772,7 @@ export default function TarotCheckoutContent({
                   style={{ background: 'rgba(24,14,46,0.92)', border: '1px solid rgba(240,197,90,0.30)' }}
                 >
                   <div className="min-w-0">
-                    <p className="text-[15px] font-semibold leading-tight text-white">Lectura de 5 cartas</p>
+                    <p className="text-[15px] font-semibold leading-tight text-white">{v('Lectura de 5 cartas')}</p>
                     <p className="mt-0.5 text-[13px] text-white/65">Interpretación, audio y PDF</p>
                   </div>
                   <div className="shrink-0 text-right">
@@ -846,7 +850,7 @@ export default function TarotCheckoutContent({
                           />
                         </ConIcono>
                         <p className="mt-1.5 text-[13px] text-white/55">
-                          Si no escribís nada, la lectura se enfoca en el tema que elegiste.
+                          {v('Si no escribís nada, la lectura se enfoca en el tema que elegiste.')}
                           {form.pregunta.length > 400 && <span className="float-right">{form.pregunta.length}/500</span>}
                         </p>
                       </div>
@@ -857,7 +861,7 @@ export default function TarotCheckoutContent({
                 {/* ── 2. Datos ── */}
                 <section ref={datosRef} aria-labelledby="titulo-datos">
                   <h2 id="titulo-datos" className={`${tituloSeccion} mb-1`} style={serifCrema}>¿A dónde te la enviamos?</h2>
-                  <p className="mb-4 text-[14px] text-white/60">Tu lectura es privada: solo la recibís vos.</p>
+                  <p className="mb-4 text-[14px] text-white/60">{v('Tu lectura es privada: solo la recibís vos.')}</p>
                   <div className="space-y-4">
                     <div>
                       <label htmlFor="nombre" className={etiquetaCampo}>Tu nombre</label>
@@ -946,7 +950,7 @@ export default function TarotCheckoutContent({
                         ) : erroresCampo.telefono ? (
                           <ErrorCampo texto={erroresCampo.telefono} />
                         ) : (
-                          <p className="mt-1.5 text-[13.5px] text-white/60">Ahí te llega tu lectura. No compartimos tu número.</p>
+                          <p className="mt-1.5 text-[13.5px] text-white/60">{v('Ahí te llega tu lectura. No compartimos tu número.')}</p>
                         )}
                       </div>
                     </div>
@@ -969,7 +973,7 @@ export default function TarotCheckoutContent({
                             onCambio={(v) => setForm(prev => ({ ...prev, fecha_nacimiento: v }))}
                             disabled={isLoading}
                           />
-                          <p className="mt-1.5 text-[13px] text-white/55">Le suma detalle a tu lectura.</p>
+                          <p className="mt-1.5 text-[13px] text-white/55">{v('Le suma detalle a tu lectura.')}</p>
                         </div>
                       )}
 
@@ -1011,7 +1015,7 @@ export default function TarotCheckoutContent({
                 <section aria-label="Pago" className="pt-6 border-t border-white/10">
                   {/* Qué se lleva, recordado justo antes de pagar (celular; en
                       escritorio está en la tarjeta del costado). */}
-                  <p className="md:hidden mb-2 text-[12px] font-bold uppercase tracking-[0.16em]" style={{ color: GOLD }}>Tu lectura incluye</p>
+                  <p className="md:hidden mb-2 text-[12px] font-bold uppercase tracking-[0.16em]" style={{ color: GOLD }}>{v('Tu lectura incluye')}</p>
                   <ul className="md:hidden grid grid-cols-2 gap-x-3 gap-y-2 mb-4 text-[14px] text-white/85">
                     {INCLUYE.map(({ Icon, t, c }) => (
                       <li key={t} className="flex items-center gap-1.5 whitespace-nowrap"><Icon size={15} className="shrink-0" style={{ color: GOLD }} />{c}</li>
@@ -1167,7 +1171,7 @@ export default function TarotCheckoutContent({
                     ) : esCortesia ? (
                       <><Sparkles size={18} className="shrink-0" /> Recibir mi lectura →</>
                     ) : (
-                      <span className="text-center [text-wrap:balance]">Pagar {precioTxt} y recibir mi&nbsp;lectura&nbsp;→</span>
+                      <span className="text-center [text-wrap:balance]">Pagar {precioTxt} y recibir mi&nbsp;{vocab}&nbsp;→</span>
                     )}
                     <span
                       aria-hidden="true"
@@ -1213,7 +1217,7 @@ export default function TarotCheckoutContent({
 
                   <div className="mt-4 rounded-xl px-3.5 py-3 flex items-start gap-2.5 text-[14px] leading-snug text-white/80" style={{ background: 'rgba(255,255,255,0.035)', border: '1px solid rgba(255,255,255,0.08)' }}>
                     <ShieldCheck size={17} className="shrink-0 mt-[1px]" style={{ color: GOLD }} />
-                    <span>Tu lectura llega en minutos. Si en 15 minutos no la recibiste, escribinos y te la reenviamos.</span>
+                    <span>{v('Tu lectura llega en minutos. Si en 15 minutos no la recibiste, escribinos y te la reenviamos.')}</span>
                   </div>
 
                   {waNumero && (

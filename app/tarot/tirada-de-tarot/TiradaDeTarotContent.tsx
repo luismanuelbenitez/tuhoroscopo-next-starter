@@ -11,6 +11,8 @@ import { HeroTarotV2 } from "@/components/tarot/v2/HeroTarotV2";
 import { BloqueExperienciaTarot } from "@/components/tarot/v2/BloqueExperienciaTarot";
 import { ComparacionPrecioTarotV2 } from "@/components/tarot/v2/ComparacionPrecioTarotV2";
 import { StickyCtaTarotV2 } from "@/components/tarot/v2/StickyCtaTarotV2";
+// 09/12: el checkout dice "tirada" a quien viene de esta página (lib/vocabTarot.ts).
+import { MarcaVocabTirada } from "@/lib/vocabTarot";
 import { QueIncluyeTarot } from "@/components/tarot/QueIncluyeTarot";
 import { AsiSeViveSoloEscritorio } from "@/components/tarot/SoloEscritorio";
 import { ComoFuncionaTarot } from "@/components/tarot/ComoFuncionaTarot";
@@ -55,6 +57,7 @@ export default function TiradaDeTarotContent({ precioUYU, testimonios, waNumero 
   return (
     <>
       <MedicionLandingTarot precioUYU={precioUYU} />
+      <MarcaVocabTirada />
       <GlobalHomeStyles />
       <style dangerouslySetInnerHTML={{ __html: ESTILOS_PAGINA }} />
 
