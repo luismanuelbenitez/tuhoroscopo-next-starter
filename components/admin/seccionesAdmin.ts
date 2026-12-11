@@ -44,6 +44,7 @@ export const SECCIONES: Seccion[] = [
     { href: "/admin/tarot/reglas-comerciales", label: "Reglas comerciales", icon: Handshake },
     { href: "/admin/tarot/codigos", label: "Cupones", icon: Tag },
     { href: "/admin/tarot/campanas", label: "Campañas (WhatsApp)", icon: Megaphone },
+    { href: "/admin/tarot/tirada-gratis", label: "Tirada gratis", icon: Gift },
   ] },
   { clave: "adquisicion", label: "Adquisición", icon: Rocket, solapas: [
     { href: "/admin/tarot/google-ads", label: "Google Ads", icon: Search },

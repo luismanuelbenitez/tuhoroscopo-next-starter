@@ -12,8 +12,8 @@ export { TEMAS_GRATIS, type TemaGratis };
 export type Trato = "femenino" | "masculino" | null;
 
 export const VERSION_TIRADA_GRATIS = "tirada-gratis-v1";
-const MODELO = "claude-sonnet-5-5";
-const PRECIO_POR_MILLON = { entrada: 2, salida: 10 }; // US$, Sonnet 5.5
+export const MODELO = "claude-sonnet-5-5";
+export const PRECIO_POR_MILLON = { entrada: 2, salida: 10 }; // US$, Sonnet 5.5
 
 export const LIMITES = { titulo: [3, 9], mensaje: [70, 115], abierto: [18, 38] } as const;
 type Campo = keyof typeof LIMITES;
