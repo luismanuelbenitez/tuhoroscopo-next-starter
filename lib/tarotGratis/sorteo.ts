@@ -66,13 +66,18 @@ export async function cartaPorId(id: string): Promise<CartaMazo | null> {
   return (await cartasDelMazo()).find((c) => c.id === id) ?? null;
 }
 
-export async function sortearCarta(): Promise<CartaSorteada> {
+/** Elige una carta al azar (no la firma ni la guarda). */
+export async function sortearCarta(): Promise<{ carta: CartaMazo; invertida: boolean }> {
   const cartas = await cartasDelMazo();
-  const c = cartas[Math.floor(Math.random() * cartas.length)];
+  return { carta: cartas[Math.floor(Math.random() * cartas.length)], invertida: Math.random() < PROB_INVERTIDA };
+}
+
+/** Lo que ve el navegador: nombre, orientación e imagen firmada (6 h). */
+export async function cartaParaMostrar(c: CartaMazo, invertida: boolean): Promise<CartaSorteada> {
   let imagenUrl: string | null = null;
   if (c.imagen) {
     const { data } = await cliente().storage.from(BUCKET_ASSETS).createSignedUrl(c.imagen, IMG_TTL_SEG);
     imagenUrl = data?.signedUrl ?? null;
   }
-  return { id: c.id, nombre: c.nombre, invertida: Math.random() < PROB_INVERTIDA, imagenUrl };
+  return { id: c.id, nombre: c.nombre, invertida, imagenUrl };
 }

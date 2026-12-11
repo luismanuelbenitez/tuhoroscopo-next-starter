@@ -1,35 +1,40 @@
 import { NextResponse } from "next/server";
 import { cartaPorId } from "@/lib/tarotGratis/sorteo";
-import { generarTiradaGratis, TEMAS_GRATIS, type TemaGratis, type Trato } from "@/lib/tarotGratis/texto";
-import { dentroDelTope, ipDe, tiradaGratisHabilitada } from "@/lib/tarotGratis/guardas";
+import { generarTiradaGratis, type Trato } from "@/lib/tarotGratis/texto";
+import { TEMAS_GRATIS, type TemaGratis } from "@/lib/tarotGratis/temas";
+import { tiradaGratisHabilitada } from "@/lib/tarotGratis/guardas";
+import { guardarTexto, hashIp, ipDe, tiradaPorId } from "@/lib/tarotGratis/registro";
 
-// Tirada gratis (2026-12-10): texto de la carta (IA, ≈ US$0,005 por tirada).
-// No escribe en la base ni manda nada a nadie.
+// Tirada gratis (2026-12-10): texto de la carta (IA, ≈ US$0,008). Se genera
+// UNA vez por tirada (y hay una tirada por IP); si ya existe, se devuelve el mismo.
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export async function POST(req: Request) {
   if (!tiradaGratisHabilitada()) return NextResponse.json({ ok: false }, { status: 404 });
-  if (!dentroDelTope(ipDe(req))) {
-    return NextResponse.json({ ok: false, error: "Ya sacaste varias cartas en la última hora. Volvé a probar más tarde." }, { status: 429 });
-  }
-
   const b = (await req.json().catch(() => ({}))) as Record<string, unknown>;
-  const carta = typeof b.cartaId === "string" ? await cartaPorId(b.cartaId).catch(() => null) : null;
-  if (!carta) return NextResponse.json({ ok: false, error: "Carta no válida." }, { status: 400 });
-  const tema = TEMAS_GRATIS.some((t) => t.value === b.tema) ? (b.tema as TemaGratis) : "general";
-  const trato: Trato = b.trato === "femenino" || b.trato === "masculino" ? b.trato : null;
   const limpiar = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "") || null;
 
   try {
+    const tirada = typeof b.tiradaId === "string" ? await tiradaPorId(b.tiradaId, hashIp(ipDe(req))) : null;
+    if (!tirada) return NextResponse.json({ ok: false, error: "No encontramos tu tirada. Recargá la página." }, { status: 404 });
+    if (tirada.texto) {
+      return NextResponse.json({ ok: true, resultado: { ok: tirada.texto_ok ?? true, texto: tirada.texto, intentos: [], costo: 0, ms: 0, modelo: null, version: "guardado" } });
+    }
+    const carta = await cartaPorId(tirada.carta_id);
+    if (!carta) throw new Error("carta guardada que no está en el mazo");
+
     const r = await generarTiradaGratis({
       carta,
-      invertida: b.invertida === true,
-      tema,
+      invertida: tirada.invertida,
+      tema: (TEMAS_GRATIS.some((t) => t.value === tirada.tema) ? tirada.tema : "general") as TemaGratis,
       consulta: limpiar(b.consulta, 200),
       nombre: limpiar(b.nombre, 40),
-      trato,
+      trato: (tirada.trato === "femenino" || tirada.trato === "masculino" ? tirada.trato : null) as Trato,
     });
+    // Se guarda siempre (también si no pasó el control, marcado): así nunca se
+    // vuelve a pagar IA por la misma tirada.
+    if (r.texto) await guardarTexto(tirada.id, r);
     // En la prueba se devuelve aunque no pase el control (la página lo marca).
     // Al publicar: si !r.ok, mostrar un texto de respaldo fijo.
     return NextResponse.json({ ok: true, resultado: r });
