@@ -1,8 +1,8 @@
 "use client";
-import { Home, MessageCircle, Wand2 } from "lucide-react";
+import { Home, MessageCircle, Orbit, Wand2 } from "lucide-react";
 
 interface Props {
-  current: "hub" | "thc" | "ttc";
+  current: "hub" | "thc" | "ttc" | "carta";
   collapsed?: boolean;
 }
 
@@ -30,6 +30,14 @@ const ITEMS = [
     label:       "Tarot",
     badge:       "TTC",
     activeColor: "text-amber-400",
+  },
+  {
+    key:         "carta" as const,
+    href:        "/admin/carta-astral",
+    icon:        Orbit,
+    label:       "Carta astral",
+    badge:       "Nuevo",
+    activeColor: "text-sky-400",
   },
 ];
 
