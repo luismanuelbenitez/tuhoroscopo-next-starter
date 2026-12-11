@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   MessageCircle,
   Sparkles,
+  Orbit,
   LogOut,
   ChevronLeft,
   ChevronRight,
@@ -32,6 +33,7 @@ const GRUPOS: { label: string; items: NavItem[] }[] = [
     items: [
       { href: "/admin/tarot",     icon: Sparkles,      label: "Tarot" },
       { href: "/admin/horoscopo", icon: MessageCircle, label: "Horóscopo" },
+      { href: "/admin/carta-astral", icon: Orbit, label: "Carta astral" },
     ],
   },
 ];
