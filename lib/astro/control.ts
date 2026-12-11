@@ -19,14 +19,14 @@ export interface ResultadoControl {
 
 const TOLERANCIA = 0.15;
 
-const sinTildes = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
-const palabras = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
+export const sinTildes = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+export const palabras = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 /** Nombre del signo (sin tildes, minúscula) → clave. */
-const SIGNO_POR_NOMBRE = new Map<string, Signo>(SIGNOS.map((s) => [sinTildes(NOMBRE_SIGNO[s]), s]));
-const PATRON_SIGNO = SIGNOS.map((s) => sinTildes(NOMBRE_SIGNO[s])).join("|");
+export const SIGNO_POR_NOMBRE = new Map<string, Signo>(SIGNOS.map((s) => [sinTildes(NOMBRE_SIGNO[s]), s]));
+export const PATRON_SIGNO = SIGNOS.map((s) => sinTildes(NOMBRE_SIGNO[s])).join("|");
 
-const PLANETAS_TEXTO: Record<string, string> = {
+export const PLANETAS_TEXTO: Record<string, string> = {
   sol: "sol", luna: "luna", mercurio: "mercurio", venus: "venus", marte: "marte",
   jupiter: "jupiter", saturno: "saturno", urano: "urano", neptuno: "neptuno", pluton: "pluton",
 };
@@ -35,10 +35,10 @@ const PLANETAS_TEXTO: Record<string, string> = {
 const palabra = (patron: string, flags = "") => new RegExp(`(?<![a-záéíóúñü])(?:${patron})(?![a-záéíóúñü])`, flags);
 
 /** Tuteo: verbos frecuentes en segunda persona de "tú". */
-const TUTEO = palabra("tienes|eres|puedes|sientes|quieres|necesitas|buscas|sabes|vives|haces|piensas|amas|te sientes|estás buscando|tú");
+export const TUTEO = palabra("tienes|eres|puedes|sientes|quieres|necesitas|buscas|sabes|vives|haces|piensas|amas|crees|debes|conoces|dices|vienes|sales|pones|mereces|pareces|ofreces|eliges|sigues|prefieres|te sientes|estás buscando|tú");
 
 /** Voseo sin tilde ("podes", "te moves") o subjuntivo no estándar ("podás"). Se revisa con tildes. */
-const VOSEO_MAL = palabra("podes|queres|tenes|sentis|decis|moves|venis|vivis|elegis|seguis|pensas|hablas|cuidas|arrancas|mostras|preferis|podás|querás|sintás|tengás|sepás|movás");
+export const VOSEO_MAL = palabra("podes|queres|tenes|sentis|decis|moves|venis|vivis|elegis|seguis|pensas|hablas|cuidas|arrancas|mostras|preferis|podás|querás|sintás|tengás|sepás|movás");
 
 /** Expresiones que fijan el género de la persona (no lo sabemos). */
 // Verbo que habla de la persona + (adverbios) + (otros adjetivos sin género en serie) + adjetivo con género.
@@ -69,9 +69,9 @@ export function generoQueNoCorresponde(texto: string, trato: Trato): string[] {
 }
 
 /** "tu" con un plural ("tu ganas" → "tus ganas"). Se excluyen palabras que terminan en s y son singulares. */
-const TU_PLURAL = palabra("tu (?!(?:mes|lunes|martes|miércoles|jueves|viernes|cumpleaños|dios|tos|atlas|caos|cosmos|paraguas|aries)(?![a-záéíóúñü]))[a-záéíóúñ]+(?:as|es|os)");
+export const TU_PLURAL = palabra("tu (?!(?:mes|lunes|martes|miércoles|jueves|viernes|cumpleaños|dios|tos|atlas|caos|cosmos|paraguas|aries)(?![a-záéíóúñü]))[a-záéíóúñ]+(?:as|es|os)");
 
-const PROHIBIDAS: [RegExp, string][] = [
+export const PROHIBIDAS: [RegExp, string][] = [
   [/\b(enfermedad|enfermar|cancer de|diagnostic|muerte|morir|fallec|embaraz)/, "tema prohibido (salud, muerte o embarazo)"],
   [/\b(inteligencia artificial|como ia|modelo de lenguaje|esta lectura fue)/, "habla de cómo fue hecho"],
   [/\b(en resumen|es importante destacar|sumergirte|desbloquea|tapiz|viaje interior|el universo conspira|energia unica)/, "frase hecha de texto automático"],

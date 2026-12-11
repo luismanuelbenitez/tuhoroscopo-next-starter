@@ -70,7 +70,7 @@ CAMPOS (respetá los largos en palabras):
 - combinacion: cómo se combinan esos tres pilares en una misma persona, con una tensión o armonía concreta entre ellos (50 a 80).
 - rasgo: el rasgo dominante de la ficha (elemento o planeta dominante) y cómo se nota (20 a 45).`;
 
-const GENERO_NEUTRO = `- No sabés si es hombre o mujer: nunca uses adjetivos ni participios con género referidos a la persona. Cambiá el adjetivo por un sustantivo o un verbo:
+export const GENERO_NEUTRO = `- No sabés si es hombre o mujer: nunca uses adjetivos ni participios con género referidos a la persona. Cambiá el adjetivo por un sustantivo o un verbo:
   "estás tranquilo/a" → "sentís calma"; "quedás tranquilo/a" → "te queda la calma"; "sentirte valorado/a" → "sentir que te valoran";
   "estás conectado/a" → "sentís conexión"; "con vos mismo/a" → "con vos"; "resolverlo solo/a" → "resolverlo sin ayuda"; "sos exigente" está bien (no tiene género).
   También cuando otros te miran: "te ven seguro/a" → "te ven con aplomo"; "parecer reservado/a" → "dar una imagen reservada"; "te perciben tranquilo/a" → "transmitís calma";
@@ -81,7 +81,7 @@ const GENERO_NEUTRO = `- No sabés si es hombre o mujer: nunca uses adjetivos ni
   Antes de llamar a la herramienta, revisá cada palabra terminada en -o/-a, -ado/-ada, -ido/-ida, -dor/-dora, -oso/-osa o -ivo/-iva que hable de vos, y reescribila sin género.
   "Alguien" seguido de un adjetivo está bien ("alguien tranquilo").`;
 
-const GENERO_DADO = (quien: "una mujer" | "un hombre", ej: string) =>
+export const GENERO_DADO = (quien: "una mujer" | "un hombre", ej: string) =>
   `- Le hablás a ${quien}: los adjetivos y participios que se refieren a la persona van en ${quien === "una mujer" ? "femenino" : "masculino"} (${ej}). Nunca mezcles ni uses la otra forma ni "o/a". No digas "sos ${quien}": el trato solo cambia la concordancia.`;
 
 /** Consigna del sistema según el trato elegido. */

@@ -42,7 +42,7 @@ export interface TextoGratis {
   ms: number;
 }
 
-async function llamar(cuerpo: Record<string, unknown>) {
+export async function llamar(cuerpo: Record<string, unknown>) {
   const url = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
   const secreta = process.env.SUPABASE_SECRET_KEY ?? "";
   const interna = process.env.TAROT_INTERNAL_KEY ?? "";
