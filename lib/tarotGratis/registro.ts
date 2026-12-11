@@ -18,6 +18,12 @@ import { createClient } from "@supabase/supabase-js";
 export const REGLAS = {
   /** Cartas por IP en 24 h (con emails distintos). */
   maxPorIpDia: 2,
+  /**
+   * Tope total de cartas en 24 h (todas las personas): freno contra robots.
+   * 300 × ≈ US$0,008 ≈ US$2,4 por día como máximo. Se cambia con
+   * TIRADA_GRATIS_MAX_DIA en Vercel.
+   */
+  maxTotalDia: Number(process.env.TIRADA_GRATIS_MAX_DIA ?? 300),
 } as const;
 
 export const COOKIE_DISPOSITIVO = "tuo_tg";
@@ -78,6 +84,12 @@ export async function cartasDeIpHoy(ipHash: string): Promise<number> {
   const desde = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
   const { count } = await tabla().select("id", { count: "exact", head: true })
     .eq("entorno", entorno()).eq("ip_hash", ipHash).gte("creado", desde);
+  return count ?? 0;
+}
+
+export async function cartasTotalesHoy(): Promise<number> {
+  const desde = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const { count } = await tabla().select("id", { count: "exact", head: true }).eq("entorno", entorno()).gte("creado", desde);
   return count ?? 0;
 }
 

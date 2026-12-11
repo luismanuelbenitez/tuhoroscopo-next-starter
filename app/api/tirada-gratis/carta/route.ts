@@ -3,7 +3,7 @@ import { cartaParaMostrar, cartaPorId, sortearCarta } from "@/lib/tarotGratis/so
 import { tiradaGratisHabilitada } from "@/lib/tarotGratis/guardas";
 import { normalizarEmail, problemaEmail } from "@/lib/tarotGratis/email";
 import {
-  COOKIE_DISPOSITIVO, REGLAS, cartasDeIpHoy, identidad, registrarTirada, tiradaPorDispositivo, tiradaPorEmail,
+  COOKIE_DISPOSITIVO, REGLAS, cartasDeIpHoy, cartasTotalesHoy, identidad, registrarTirada, tiradaPorDispositivo, tiradaPorEmail,
   type TiradaGuardada,
 } from "@/lib/tarotGratis/registro";
 import { TEMAS_GRATIS } from "@/lib/tarotGratis/temas";
@@ -47,6 +47,12 @@ export async function POST(req: Request) {
     // 3) Muchas cartas desde esta conexión hoy.
     if ((await cartasDeIpHoy(yo.ipHash)) >= REGLAS.maxPorIpDia) {
       return responder({ ok: false, motivo: "conexion", error: "Desde esta conexión ya se sacaron cartas gratis hoy. Probá de nuevo mañana." }, 429);
+    }
+
+    // 4) Tope total del día (freno contra robots: limita el gasto de IA).
+    if ((await cartasTotalesHoy()) >= REGLAS.maxTotalDia) {
+      console.warn("[tirada-gratis] tope diario total alcanzado");
+      return responder({ ok: false, motivo: "conexion", error: "Hoy ya se repartieron todas las cartas gratis. Volvé mañana." }, 429);
     }
 
     const tema = TEMAS_GRATIS.some((t) => t.value === b.tema) ? String(b.tema) : "general";
