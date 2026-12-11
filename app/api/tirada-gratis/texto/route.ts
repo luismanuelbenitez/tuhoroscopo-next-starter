@@ -3,7 +3,7 @@ import { cartaPorId } from "@/lib/tarotGratis/sorteo";
 import { generarTiradaGratis, type Trato } from "@/lib/tarotGratis/texto";
 import { TEMAS_GRATIS, type TemaGratis } from "@/lib/tarotGratis/temas";
 import { tiradaGratisHabilitada } from "@/lib/tarotGratis/guardas";
-import { guardarTexto, hashIp, ipDe, tiradaPorId } from "@/lib/tarotGratis/registro";
+import { guardarTexto, identidad, tiradaPropia } from "@/lib/tarotGratis/registro";
 
 // Tirada gratis (2026-12-10): texto de la carta (IA, ≈ US$0,008). Se genera
 // UNA vez por tirada (y hay una tirada por IP); si ya existe, se devuelve el mismo.
@@ -16,7 +16,8 @@ export async function POST(req: Request) {
   const limpiar = (v: unknown, max: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, max) : "") || null;
 
   try {
-    const tirada = typeof b.tiradaId === "string" ? await tiradaPorId(b.tiradaId, hashIp(ipDe(req))) : null;
+    const yo = identidad(req);
+    const tirada = typeof b.tiradaId === "string" ? await tiradaPropia(b.tiradaId, yo.ipHash, yo.dispHash) : null;
     if (!tirada) return NextResponse.json({ ok: false, error: "No encontramos tu tirada. Recargá la página." }, { status: 404 });
     if (tirada.texto) {
       return NextResponse.json({ ok: true, resultado: { ok: tirada.texto_ok ?? true, texto: tirada.texto, intentos: [], costo: 0, ms: 0, modelo: null, version: "guardado" } });

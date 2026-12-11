@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft, ArrowRight, Check, CheckCircle, Gift, Layers, Loader2, Music, PenLine, Plus, ShieldCheck, Sparkles, User,
+  ArrowLeft, ArrowRight, Check, CheckCircle, Gift, Layers, Loader2, Mail, Music, PenLine, Plus, ShieldCheck, Sparkles, User,
 } from "lucide-react";
 import { GOLD, SERIF, CREMA, CTA_GRADIENT } from "@/components/home/theme";
 import { urlOptimizada } from "@/lib/imagen";
@@ -36,6 +36,7 @@ const DORSO = `url(${urlOptimizada("/img/lectura/contenedores/cabezal/dorso-cart
 const MARCO_DORADO = "linear-gradient(145deg, #8a6420 0%, #f3d27a 22%, #b8862b 45%, #fbe39a 62%, #9c7224 82%, #e9c56a 100%)";
 const GIRO_MS = 1300;
 const RING_ERROR = "!ring-red-400/60";
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const SOMBRA_TEXTO = "0 2px 14px rgba(0,0,0,0.65)";
 
 type Trato = "femenino" | "masculino" | null;
@@ -77,8 +78,11 @@ export function TiradaGratis({ precioUYU }: { precioUYU: number | null }) {
   const [nombre, setNombre] = useState("");
   const [trato, setTrato] = useState<Trato>(null);
   const [tratoAbierto, setTratoAbierto] = useState(false);
+  const [email, setEmail] = useState("");
   const [acepta, setAcepta] = useState(false);
-  const [errores, setErrores] = useState<Partial<Record<"tema" | "nombre" | "acepta", string>>>({});
+  const [ofertas, setOfertas] = useState(false);
+  const [bloqueo, setBloqueo] = useState(false);
+  const [errores, setErrores] = useState<Partial<Record<"tema" | "nombre" | "email" | "acepta", string>>>({});
   const [error, setError] = useState<string | null>(null);
   const [fase, setFase] = useState<Fase | null>(null);
   const [docLegal, setDocLegal] = useState<DocLegal | null>(null);
@@ -92,13 +96,8 @@ export function TiradaGratis({ precioUYU }: { precioUYU: number | null }) {
   const arriba = useRef<HTMLDivElement>(null);
   const preguntaRef = useRef<HTMLTextAreaElement>(null);
 
-  // ¿Esta IP ya sacó su carta? Entonces se le muestra la misma.
-  useEffect(() => {
-    fetch("/api/tirada-gratis/carta").then((r) => r.json()).then((j) => {
-      if (j?.ok && j.previa) mostrar(j as Tirada, null);
-    }).catch(() => {});
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  // La carta ya sacada NO se muestra sola al entrar: solo si escribe el mismo
+  // email y entra desde la misma conexión o el mismo navegador (servidor).
 
   const esperando = !!tirada && !resultado && !errorTexto;
   useEffect(() => {
@@ -134,17 +133,25 @@ export function TiradaGratis({ precioUYU }: { precioUYU: number | null }) {
     const errs: typeof errores = {};
     if (!tema) errs.tema = "Elegí un tema para tu tirada.";
     if (!nombre.trim()) errs.nombre = "Escribí tu nombre.";
+    if (!EMAIL_RE.test(email.trim())) errs.email = "Escribí tu email: ahí queda guardada tu carta.";
     if (!acepta) errs.acepta = "Marcá la casilla para continuar.";
     setErrores(errs);
     if (Object.keys(errs).length) return;
 
     setFase("mezclando");
     const [r] = await Promise.all([
-      fetch("/api/tirada-gratis/carta", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ tema, trato }) })
-        .then((x) => x.json()).catch(() => null),
+      fetch("/api/tirada-gratis/carta", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tema, trato, email: email.trim(), aceptaMarketing: ofertas }),
+      }).then((x) => x.json()).catch(() => null),
       esperar(1100),
     ]);
-    if (!r?.ok) { setFase(null); setError(r?.error ?? "No pudimos sacar tu carta. Probá de nuevo."); return; }
+    if (!r?.ok) {
+      setFase(null);
+      if (r?.motivo === "email") setErrores({ email: r.error });
+      else { setError(r?.error ?? "No pudimos sacar tu carta. Probá de nuevo."); setBloqueo(["email_usado", "dispositivo", "conexion"].includes(r?.motivo)); }
+      return;
+    }
     setFase("eligiendo");
     await esperar(800);
     setFase("listo");
@@ -284,7 +291,7 @@ export function TiradaGratis({ precioUYU }: { precioUYU: number | null }) {
 
                     {/* ── 2. Datos ── */}
                     <section aria-labelledby="titulo-datos">
-                      <h2 id="titulo-datos" className={`${tituloSeccion} mb-1`} style={serifCrema}>¿Cómo te llamás?</h2>
+                      <h2 id="titulo-datos" className={`${tituloSeccion} mb-1`} style={serifCrema}>Tus datos</h2>
                       <p className="mb-4 text-[14px] text-white/60">Tu tirada es privada: solo la ves vos.</p>
                       <div className="space-y-4">
                         <div>
@@ -295,6 +302,16 @@ export function TiradaGratis({ precioUYU }: { precioUYU: number | null }) {
                               value={nombre} onChange={(e) => { setNombre(e.target.value); setErrores((x) => ({ ...x, nombre: undefined })); }} aria-invalid={!!errores.nombre} />
                           </ConIcono>
                           <ErrorCampo texto={errores.nombre} />
+                        </div>
+
+                        <div>
+                          <label htmlFor="email" className={etiquetaCampo}>Tu email</label>
+                          <ConIcono Icon={Mail}>
+                            <input id="email" type="email" maxLength={120} className={`${inputCheckout} pl-11 ${errores.email ? RING_ERROR : ""}`} style={inputBg}
+                              placeholder="tu@email.com" autoComplete="email" autoCapitalize="none" spellCheck={false} inputMode="email" enterKeyHint="done" disabled={!!fase}
+                              value={email} onChange={(e) => { setEmail(e.target.value); setErrores((x) => ({ ...x, email: undefined })); setError(null); setBloqueo(false); }} aria-invalid={!!errores.email} />
+                          </ConIcono>
+                          {errores.email ? <ErrorCampo texto={errores.email} /> : <p className="mt-1.5 text-[13.5px] text-white/60">Tu carta queda guardada con tu email. No lo compartimos con nadie.</p>}
                         </div>
 
                         <div className="flex flex-col items-start">
@@ -348,7 +365,23 @@ export function TiradaGratis({ precioUYU }: { precioUYU: number | null }) {
                       </label>
                       <ErrorCampo texto={errores.acepta} />
 
-                      {error && <div role="alert" className="mt-3 rounded-xl px-4 py-3 text-[14px] text-red-200 bg-red-900/25 border border-red-500/30">{error}</div>}
+                      {/* Ofertas por email: aparte y sin marcar (consentimiento expreso). */}
+                      <label className="mt-1 flex items-start gap-3 py-1 text-[14.5px] text-white/80 cursor-pointer leading-relaxed">
+                        <input type="checkbox" checked={ofertas} disabled={!!fase} onChange={(e) => setOfertas(e.target.checked)}
+                          className="mt-0.5 h-[22px] w-[22px] shrink-0 cursor-pointer accent-[#F0C55A]" />
+                        <span>Quiero recibir por email novedades y descuentos de Tu Oráculo <span className="text-white/55">(opcional)</span>.</span>
+                      </label>
+
+                      {error && (
+                        <div role="alert" className="mt-3 rounded-xl px-4 py-3 text-[14px] leading-snug text-amber-100 bg-amber-900/20 border border-amber-500/30">
+                          {error}
+                          {bloqueo && (
+                            <a href={checkout} className="mt-2 flex items-center gap-1.5 font-semibold underline underline-offset-4" style={{ color: GOLD }}>
+                              Seguir con tu tirada completa de 5 cartas <ArrowRight size={15} />
+                            </a>
+                          )}
+                        </div>
+                      )}
 
                       <button type="submit" disabled={!!fase} aria-busy={!!fase}
                         className="mt-4 relative overflow-hidden w-full rounded-xl px-4 py-3.5 min-h-[62px] text-[17px] leading-tight font-bold flex items-center justify-center gap-2 transition-all hover:brightness-105 active:scale-[0.98] disabled:cursor-not-allowed"
