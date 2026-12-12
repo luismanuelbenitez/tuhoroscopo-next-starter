@@ -19,7 +19,10 @@ const esAdmin = (p: string) => p.startsWith('/admin');
 
 // /lectura/[token]: experiencia standalone (llega por WhatsApp/email).
 // /tarot/ejemplo (2026-11-03): la misma vista con la lectura de ejemplo.
-const sinMarco = (p: string) => esAdmin(p) || p.startsWith('/lectura/') || p === '/tarot/ejemplo';
+// /carta-astral/lectura/[token] y su versión para imprimir (2026-12-11): igual
+// que /lectura, experiencia propia sin el marco del sitio.
+const esCartaPrivada = (p: string) => p.startsWith('/carta-astral/lectura/') || p.startsWith('/carta-astral/imprimir/');
+const sinMarco = (p: string) => esAdmin(p) || p.startsWith('/lectura/') || p === '/tarot/ejemplo' || esCartaPrivada(p);
 
 export function MarcoSitio({ children }: { children: React.ReactNode }) {
   const p = usePathname() ?? '';
@@ -37,7 +40,8 @@ export function MarcoSitio({ children }: { children: React.ReactNode }) {
 // visitas al panel inflaban GA (tiempo, páginas) y las audiencias de Meta.
 export function TercerosSitio({ gaId, metaPixelId }: { gaId?: string; metaPixelId?: string }) {
   const p = usePathname() ?? '';
-  if (esAdmin(p)) return null;
+  // La versión para imprimir la abre solo el Chrome que arma el PDF.
+  if (esAdmin(p) || p.startsWith('/carta-astral/imprimir/')) return null;
   return (
     <>
       {gaId && <GoogleAnalyticsTag gaId={gaId} />}

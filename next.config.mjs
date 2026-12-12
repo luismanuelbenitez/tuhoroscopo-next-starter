@@ -16,7 +16,15 @@ const nextConfig = {
     ],
   },
   experimental: {
-    typedRoutes: true
+    typedRoutes: true,
+    // PDF de la carta astral (2026-12-11): Chrome sin pantalla en el servidor.
+    // Se cargan desde node_modules (no se empaquetan) y el binario comprimido
+    // de @sparticuz/chromium tiene que viajar con las funciones que lo usan.
+    serverComponentsExternalPackages: ["puppeteer-core", "@sparticuz/chromium"],
+    outputFileTracingIncludes: {
+      "/carta-astral/lectura/[token]/pdf": ["./node_modules/@sparticuz/chromium/bin/**"],
+      "/api/admin/carta-astral/cartas": ["./node_modules/@sparticuz/chromium/bin/**"],
+    },
   },
   // Horóscopo deshabilitado por ahora (2026-10-18): sus PÁGINAS redirigen a
   // la home. Temporales (307) para poder reactivarlo sin que los buscadores
@@ -35,6 +43,8 @@ const nextConfig = {
       { source: "/admin", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
       { source: "/pdf/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
+      { source: "/carta-astral/lectura/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
+      { source: "/carta-astral/imprimir/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" }] },
     ];
   },
   async redirects() {

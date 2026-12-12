@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AdminShell } from "@/components/admin/AdminShell";
 import { CartaAstralPrueba } from "./CartaAstralPrueba";
+import { PestanasCarta } from "./Pestanas";
 
 // Carta astral, vista previa (2026-12-10). Solo Admin: es para que Manuel
 // pruebe el producto de punta a punta antes de armar la página pública.
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 export default function Page() {
   return (
     <AdminShell>
+      <PestanasCarta actual="previa" />
       <CartaAstralPrueba />
     </AdminShell>
   );

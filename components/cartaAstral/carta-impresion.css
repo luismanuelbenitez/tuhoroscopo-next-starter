@@ -1,0 +1,9 @@
+/* Carta astral — reglas de página para el PDF (solo se cargan en las rutas
+   de la carta). A4 sin márgenes: el marco lo pone la pieza pagina-a4.jpg. */
+@page {
+  size: A4;
+  margin: 0;
+}
+@media print {
+  html, body { background: #140c2c !important; margin: 0; }
+}

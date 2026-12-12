@@ -1,0 +1,21 @@
+.fondo {
+  min-height: 100vh; display: grid; place-items: center; padding: 48px 16px;
+  background: #140c2c url("/carta-astral/cielo.jpg") 0 0 / 768px auto;
+  color: #f1e4c6; font-family: var(--carta-texto), Georgia, serif;
+}
+.caja {
+  width: 100%; max-width: 440px; text-align: center;
+  border: 34px solid transparent;
+  border-image: url("/carta-astral/pergamino.jpg") 270 fill / 50px stretch;
+  padding: 6px 4px 8px; color: #2b1a3a;
+}
+.marca {
+  width: 220px; max-width: 100%; aspect-ratio: 800 / 206; margin: -4px auto 6px;
+  background: url("/carta-astral/cartela.webp") center / 100% 100% no-repeat;
+  display: grid; place-items: center; padding-top: 10px;
+}
+.marca span { font-family: var(--carta-titulos), Georgia, serif; font-weight: 700; font-size: 15px; letter-spacing: 0.2em; text-transform: uppercase; color: #4a2560; }
+.icono { width: 88px; height: 88px; object-fit: contain; margin: 6px auto 4px; display: block; }
+.titulo { margin: 4px 0 10px; font-family: var(--carta-titulos), Georgia, serif; font-weight: 700; font-size: 30px; line-height: 1.1; color: #4a2560; }
+.texto { margin: 0 0 12px; font-size: 16px; line-height: 1.6; }
+.texto a { color: #7a4a14; font-weight: 600; text-underline-offset: 3px; }

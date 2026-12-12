@@ -1,0 +1,307 @@
+/* Carta astral — lectura completa (2026-12-11). Móvil primero (360–390 px),
+   después computadora (≥ 900 px) y al final la versión impresa (PDF A4).
+   La estética sale de las piezas gráficas de public/carta-astral (lámina de
+   referencia aprobada por Manuel); el CSS solo las compone. */
+
+.pagina {
+  --oro: #d9b45f;
+  --oro-osc: #9a6a22;
+  --tinta: #2b1a3a;
+  --tinta-suave: #5a3f6e;
+  --violeta: #4a2560;
+  --crema: #f1e4c6;
+  --noche: #140c2c;
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+  background-color: var(--noche);
+  background-image: url("/carta-astral/cielo.jpg");
+  background-size: 768px auto;
+  color: var(--crema);
+  font-family: var(--carta-texto), Georgia, "Times New Roman", serif;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.pagina * { box-sizing: border-box; }
+.pagina img { max-width: 100%; }
+.fondoImpresion { display: none; }
+
+/* Texto dorado (títulos y nombre) */
+.oro {
+  background: linear-gradient(180deg, #fff3c9 0%, #f2d083 38%, #c9973f 72%, #f5dc94 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 2px 5px rgba(5, 2, 18, 0.75));
+}
+
+/* ── Portada ─────────────────────────────────────────────────────────── */
+.portada {
+  position: relative;
+  container-type: inline-size;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+}
+.portadaImg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.portadaVelo {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(ellipse 46% 13% at 50% 21%, rgba(9, 5, 28, 0.55), transparent 72%),
+    radial-gradient(ellipse 40% 12% at 50% 79%, rgba(9, 5, 28, 0.78), transparent 78%);
+}
+.marca {
+  position: absolute; top: 5.6%; left: 50%; transform: translateX(-50%);
+  width: 46cqw; aspect-ratio: 800 / 206;
+  background: url("/carta-astral/cartela.webp") center / 100% 100% no-repeat;
+  display: grid; place-items: center; padding-top: 2.1cqw;
+}
+.marca span {
+  font-family: var(--carta-titulos), Georgia, serif; font-weight: 700;
+  font-size: 3.5cqw; letter-spacing: 0.2em; text-transform: uppercase; color: var(--violeta);
+}
+.titulo {
+  position: absolute; top: 12.5%; left: 6%; right: 6%; margin: 0;
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  font-family: var(--carta-titulos), Georgia, serif; font-weight: 600; line-height: 0.95;
+}
+.tituloTu { font-size: 10cqw; font-style: italic; }
+.tituloCarta { font-size: 13.6cqw; letter-spacing: -0.01em; }
+.nombreBloque {
+  position: absolute; top: 70.5%; left: 14%; right: 14%;
+  text-align: center;
+}
+.nombreBloque p { margin: 0; }
+.nombre {
+  font-family: var(--carta-titulos), Georgia, serif; font-style: italic; font-weight: 600;
+  font-size: 12cqw; line-height: 1.05; overflow-wrap: anywhere;
+}
+.nacimiento {
+  font-size: 3.7cqw; line-height: 1.4; color: #fbf1d8;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95), 0 0 10px rgba(9, 5, 28, 0.9);
+}
+
+.accionesPortada { display: flex; justify-content: center; padding: 22px 16px 4px; }
+.boton {
+  display: inline-flex; align-items: center; gap: 10px;
+  min-height: 52px; padding: 12px 26px 12px 18px; border-radius: 999px;
+  background: linear-gradient(180deg, #f6dd96 0%, #d6a84f 55%, #b9873a 100%);
+  box-shadow: inset 0 0 0 1px rgba(255, 240, 200, 0.7), 0 8px 22px rgba(0, 0, 0, 0.45);
+  color: #2b1838; font-weight: 600; font-size: 17px; text-decoration: none;
+}
+.boton img { width: 26px; height: 26px; }
+.boton:hover { filter: brightness(1.06); }
+.boton:focus-visible { outline: 3px solid #f6dd96; outline-offset: 3px; }
+
+/* ── Contenido ──────────────────────────────────────────────────────── */
+.contenido { position: relative; max-width: 760px; margin: 0 auto; padding: 4px 16px 56px; }
+.glicinaIzq, .glicinaDer { display: none; }
+
+.capitulo { margin-top: 52px; scroll-margin-top: 12px; }
+.primerCapitulo { margin-top: 30px; }
+.pagina .cabecera {
+  display: block; width: calc(100% + 32px); max-width: none; margin: 0 -16px;
+  aspect-ratio: 1536 / 880; object-fit: cover;
+  -webkit-mask-image: linear-gradient(to bottom, #000 74%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 74%, transparent 100%);
+}
+.encabezado { position: relative; text-align: center; margin-top: -46px; }
+.medallon {
+  width: 84px; height: 84px; margin: 0 auto 2px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: radial-gradient(circle, rgba(18, 10, 40, 0.96) 52%, rgba(18, 10, 40, 0) 71%);
+}
+.glifoGrande { width: 58px; height: 58px; object-fit: contain; }
+.numero {
+  margin: 0; font-family: var(--carta-titulos), Georgia, serif; font-weight: 700;
+  font-size: 15px; letter-spacing: 0.25em; color: var(--oro);
+}
+.tituloCap {
+  margin: 2px 0 0; font-family: var(--carta-titulos), Georgia, serif; font-weight: 600;
+  font-size: clamp(31px, 8.6vw, 46px); line-height: 1.04; text-wrap: balance;
+}
+.separador { display: block; width: min(340px, 84%); height: auto; margin: 10px auto 18px; }
+.separadorChico { display: block; width: min(260px, 70%); height: auto; margin: 22px auto; opacity: 0.9; }
+
+/* Pergamino (P05, se estira con border-image) */
+.pergamino {
+  position: relative;
+  border: 36px solid transparent;
+  border-image: url("/carta-astral/pergamino.jpg") 270 fill / 50px stretch;
+  padding: 8px 6px 6px;
+  color: var(--tinta);
+  font-size: 17px; line-height: 1.66;
+  filter: drop-shadow(0 10px 18px rgba(4, 2, 14, 0.55));
+}
+.texto p { margin: 0 0 0.85em; }
+.texto p:last-child { margin-bottom: 0; }
+.capitular .texto p:first-child::first-letter {
+  float: left; margin: 6px 8px 0 0;
+  font-family: var(--carta-titulos), Georgia, serif; font-weight: 700;
+  font-size: 3.5em; line-height: 0.8; color: var(--oro-osc);
+}
+.subtitulo {
+  display: flex; align-items: center; gap: 10px; margin: 0 0 10px;
+  font-family: var(--carta-titulos), Georgia, serif; font-weight: 700;
+  font-size: 24px; line-height: 1.1; color: var(--violeta);
+}
+.glifo { width: 34px; height: 34px; object-fit: contain; flex: none; }
+.glifoPar { display: inline-flex; gap: 2px; flex: none; }
+.glifoPar img { width: 29px; height: 29px; object-fit: contain; }
+.subtitulo .glifoPar img { width: 29px; height: 29px; }
+.medallon .glifoPar img { width: 44px; height: 44px; }
+
+/* Un vistazo: rueda dentro del anillo dorado (P09) */
+.ruedaMarco { position: relative; width: min(100%, 440px); aspect-ratio: 640 / 626; margin: 0 auto 6px; }
+.anillo { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.rueda { position: absolute; left: 14.4%; top: 13.7%; width: 71.2%; aspect-ratio: 1; }
+.notaRueda { text-align: center; font-size: 14px; color: #e9dcbf; margin: 0 auto 14px; max-width: 420px; }
+
+.pilares { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 20px 0 6px; text-align: center; }
+.pilar { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.pilar img { width: 54px; height: 54px; object-fit: contain; }
+.pilarVacio { width: 54px; height: 54px; }
+.pilarEtiqueta { font-size: 14px; color: var(--tinta-suave); }
+.pilarSigno { font-family: var(--carta-titulos), Georgia, serif; font-weight: 700; font-size: 22px; line-height: 1.1; color: var(--violeta); }
+
+.destacados { margin: 14px 0 4px; padding: 10px 0; border-top: 1px solid rgba(90, 63, 110, 0.3); border-bottom: 1px solid rgba(90, 63, 110, 0.3); }
+.destacados div { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; font-size: 15.5px; }
+.destacados dt { color: var(--tinta-suave); }
+.destacados dd { margin: 0; font-weight: 600; color: var(--tinta); }
+
+.indiceTitulo { margin: 16px 0 6px; font-family: var(--carta-titulos), Georgia, serif; font-weight: 700; font-size: 23px; color: var(--violeta); }
+.indice { list-style: none; margin: 0; padding: 0; }
+.indice a { display: flex; align-items: baseline; gap: 10px; padding: 7px 0; color: var(--tinta); text-decoration: none; font-size: 16.5px; }
+.indice a:hover span:nth-child(2) { text-decoration: underline; text-underline-offset: 3px; }
+.indiceNum { flex: none; width: 34px; font-family: var(--carta-titulos), Georgia, serif; font-weight: 700; color: var(--oro-osc); }
+.puntos { flex: 1; min-width: 12px; border-bottom: 1.5px dotted rgba(90, 63, 110, 0.45); }
+
+/* Cierre y tabla */
+.capituloCierre { margin-top: 60px; }
+.brujula { display: block; width: 150px; height: auto; margin: 0 auto -6px; }
+.capituloCierre .encabezado { margin-top: 0; }
+.tablaPergamino { padding-left: 2px; padding-right: 2px; }
+.tabla { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.3; }
+.tabla th { text-align: left; font-weight: 600; font-size: 13.5px; color: var(--tinta-suave); padding: 6px 4px; border-bottom: 1px solid rgba(90, 63, 110, 0.45); }
+.tabla td { padding: 6px 4px; border-bottom: 1px solid rgba(90, 63, 110, 0.16); white-space: nowrap; }
+.tabla img { display: inline-block; width: 20px; height: 20px; object-fit: contain; vertical-align: -5px; margin-right: 5px; }
+.num { text-align: right !important; font-variant-numeric: tabular-nums; }
+.sinGlifo { display: inline-block; width: 20px; margin-right: 5px; }
+.retro { font-size: 0.8em; font-weight: 700; color: var(--oro-osc); }
+.leyenda { margin: 8px 0 0; font-size: 13.5px; color: var(--tinta-suave); }
+
+.pie { margin-top: 34px; text-align: center; font-size: 15px; color: #efe2c4; }
+.pie p { margin: 0 0 4px; }
+.pie .boton { margin: 18px 0 6px; }
+.pieNombre { font-family: var(--carta-titulos), Georgia, serif; font-style: italic; font-weight: 600; font-size: 28px; color: var(--oro); }
+.nota { max-width: 480px; margin: 14px auto 0 !important; font-size: 14px; color: #d9cdb2; }
+.marcaPie { margin-top: 18px !important; font-family: var(--carta-titulos), Georgia, serif; font-weight: 700; letter-spacing: 0.14em; color: var(--oro); }
+
+@media (max-width: 480px) {
+  .tablaPergamino { border-width: 24px; border-image-width: 40px; padding: 8px 2px 4px; }
+  .tabla { font-size: 13.5px; }
+  .tabla th, .tabla td { padding: 6px 3px; }
+  .tabla th { font-size: 12.5px; }
+  .tabla img { width: 16px; height: 16px; margin-right: 4px; vertical-align: -3px; }
+}
+@media (max-width: 400px) {
+  .pergamino { border-width: 30px; border-image-width: 44px; font-size: 16.5px; }
+  .tabla { font-size: 13px; }
+  /* En pantallas angostas el planeta va sin glifo (el signo lo conserva). */
+  .celdaPunto img, .sinGlifo { display: none !important; }
+}
+
+/* ── Computadora ────────────────────────────────────────────────────── */
+@media (min-width: 900px) {
+  .portada { max-width: 1600px; aspect-ratio: 3 / 2; }
+  .portadaVelo {
+    background: radial-gradient(ellipse 30% 36% at 42% 36%, rgba(9, 5, 28, 0.5), transparent 74%);
+  }
+  .marca { top: 9%; left: 40%; width: 22cqw; padding-top: 1cqw; }
+  .marca span { font-size: 1.65cqw; }
+  .titulo { top: 17%; left: 20%; right: auto; width: 40%; }
+  .tituloTu { font-size: 4.4cqw; }
+  .tituloCarta { font-size: 6.6cqw; }
+  .nombreBloque { top: 45%; left: 20%; right: auto; width: 40%; }
+  .nombre { font-size: 5.4cqw; }
+  .nacimiento { font-size: 1.55cqw; }
+  .accionesPortada { margin-top: -96px; position: relative; padding-bottom: 30px; }
+
+  .contenido { padding: 10px 0 80px; }
+  .glicinaIzq, .glicinaDer { display: block; position: absolute; top: -40px; width: 260px; height: auto; pointer-events: none; }
+  .glicinaIzq { left: -250px; }
+  .glicinaDer { right: -250px; transform: scaleX(-1); }
+  .capitulo { margin-top: 84px; }
+  .primerCapitulo { margin-top: 40px; }
+  .pagina .cabecera { width: 100%; margin: 0; border-radius: 6px 6px 0 0; }
+  .encabezado { margin-top: -58px; }
+  .medallon { width: 100px; height: 100px; }
+  .glifoGrande { width: 68px; height: 68px; }
+  .pergamino { border-width: 52px; border-image-width: 78px; padding: 6px 22px 10px; font-size: 18px; line-height: 1.7; }
+  .subtitulo { font-size: 27px; }
+  .tabla { font-size: 16px; }
+  .ruedaMarco { width: 500px; }
+}
+@media (min-width: 900px) and (max-width: 1299px) {
+  .glicinaIzq, .glicinaDer { display: none; }
+}
+
+/* ── Impresión (PDF A4, armado desde esta misma página) ─────────────── */
+@media print {
+  .pagina { background: var(--noche); min-height: 0; overflow: visible; }
+  .fondoImpresion {
+    display: block; position: fixed; inset: 0; z-index: 0;
+    background: url("/carta-astral/pagina-a4.jpg") center / 100% 100% no-repeat;
+  }
+  /* background-clip:text no se imprime bien: dorado liso en el PDF. */
+  .oro { filter: none; background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #e4c171; }
+  .portada {
+    width: 210mm; height: 297mm; max-width: none; aspect-ratio: auto; margin: 0;
+    break-after: page; z-index: 1;
+  }
+  .accionesPortada, .boton, .glicinaIzq, .glicinaDer { display: none !important; }
+  .contenido {
+    position: relative; z-index: 1; max-width: none; margin: 0;
+    padding: 15mm 17mm 13mm;
+    -webkit-box-decoration-break: clone; box-decoration-break: clone;
+  }
+  .capitulo, .primerCapitulo, .capituloCierre { break-before: page; margin-top: 0; }
+  .pagina .cabecera { width: 100%; margin: 0; border-radius: 0; }
+  .encabezado { margin-top: -34px; break-after: avoid; }
+  .medallon { width: 70px; height: 70px; }
+  .glifoGrande { width: 48px; height: 48px; }
+  .tituloCap { font-size: 27pt; }
+  .numero { font-size: 10pt; }
+  .separador { margin: 6px auto 10px; width: 62mm; }
+  .separadorChico { margin: 10px auto; width: 48mm; }
+  /* El pergamino puede seguir en la hoja siguiente: cada parte lleva su marco. */
+  .pergamino {
+    break-inside: auto; -webkit-box-decoration-break: clone; box-decoration-break: clone; filter: none;
+    border-width: 30px; border-image-width: 46px; padding: 2px 8px 4px;
+    font-size: 11pt; line-height: 1.55;
+  }
+  .subtitulo { font-size: 17pt; margin-bottom: 6px; break-after: avoid; }
+  .texto p { orphans: 3; widows: 3; }
+  .pilares, .destacados, .tabla tr { break-inside: avoid; }
+  .glifo { width: 28px; height: 28px; }
+  .ruedaMarco { width: 84mm; margin-top: -2mm; }
+  .pilares { margin-top: 10px; }
+  .pilar img { width: 42px; height: 42px; }
+  .pilarSigno { font-size: 15pt; }
+  .indice a { padding: 4px 0; font-size: 11pt; }
+  .destacados div { font-size: 10.5pt; }
+  .tabla { font-size: 10pt; }
+  .tabla td, .tabla th { padding-top: 3.5px; padding-bottom: 3.5px; }
+  .tablaPergamino, .pie { break-inside: avoid; }
+  .brujula { width: 26mm; }
+  .capituloCierre .separadorChico { margin: 6px auto; }
+  .pie { margin-top: 10px; }
+  /* El nombre y la fecha ya están en la tapa: en el PDF el pie queda corto. */
+  .pie > p:first-child, .pie > p:nth-child(2) { display: none; }
+  .nota { margin-top: 0 !important; }
+  .marcaPie { margin-top: 6px !important; }
+  .pie { font-size: 10.5pt; }
+  .pieNombre { font-size: 19pt; }
+}
